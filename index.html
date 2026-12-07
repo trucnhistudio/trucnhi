@@ -559,8 +559,8 @@ function save() { if (CLOUD) return cloudSave(); let ok = true; try { localStora
 
 const ROLE = { admin: 'Admin', owner: 'Chủ tiệm', ctv: 'CTV' };
 const defUsers = () => [{ id: 'u-admin', email: 'admin@gmail.com', role: 'admin' }, { id: 'u-owner', email: 'chutiem@gmail.com', role: 'owner' }, { id: 'u-thao', email: 'thao@gmail.com', role: 'ctv', ctv: 'thao', kho: true }, { id: 'u-vy', email: 'vy@gmail.com', role: 'ctv', ctv: 'vy', kho: false }];
-const self = () => CLOUD ? (S.users.find(u => u.email === cloud.email) || { id: cloud.email, email: cloud.email, role: cloud.role, ctv: cloud.ctv, kho: cloud.kho }) : S.users.find(u => u.role === 'admin');
-const me = () => (ui.as && S.users.find(u => u.id === ui.as)) || self();
+const meSelf = () => CLOUD ? (S.users.find(u => u.email === cloud.email) || { id: cloud.email, email: cloud.email, role: cloud.role, ctv: cloud.ctv, kho: cloud.kho }) : S.users.find(u => u.role === 'admin');
+const me = () => (ui.as && S.users.find(u => u.id === ui.as)) || meSelf();
 const isCtv = () => me().role === 'ctv', isAdmin = () => me().role === 'admin';
 const userOfCtv = cid => S.users.find(u => u.role === 'ctv' && u.ctv === cid);
 const userLabel = u => u.role === 'ctv' ? 'CTV ' + ((ctvById(u.ctv) || {}).name || '') : ROLE[u.role];
@@ -1008,7 +1008,7 @@ function viewGia() {
   ${isAdmin() && !CLOUD ? '<button class="btn ghost" style="align-self:flex-start" data-a="reset">Khôi phục dữ liệu mẫu</button>' : ''}</div></details>`;
 }
 
-function asBar() { if (!ui.as || me() === self()) return ''; return `<div class="asbar"><span class="grow">👁 Đang xem thử như <b>${esc(userLabel(me()))}</b></span><button class="btn small" data-a="as-exit">Thoát xem thử</button></div>`; }
+function asBar() { if (!ui.as || me() === meSelf()) return ''; return `<div class="asbar"><span class="grow">👁 Đang xem thử như <b>${esc(userLabel(me()))}</b></span><button class="btn small" data-a="as-exit">Thoát xem thử</button></div>`; }
 function accountsHTML() {
   const ad = isAdmin(), canEdit = u => u.role !== 'admin' && (ad || u.role === 'ctv');
   const row = u => { const c = u.role === 'ctv' && ctvById(u.ctv); return `<div class="acc"><span class="grow"><b>${esc(u.email || 'Chưa nhập Gmail')}</b><br><span class="hint"><span class="pill ${u.role === 'admin' ? 'bronze' : u.role === 'owner' ? 'green' : 'gray'}">${ROLE[u.role]}</span>${c ? ' ' + esc(c.name) + (u.kho ? ' · được xem kho' : '') : ''}</span></span>
