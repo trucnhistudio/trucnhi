@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if(/github\.io$/.test(location.hostname))location.replace("https://trucnhi-studio.web.app/")</script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f6f1ea"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trúc Nhi">
 <title>Trúc Nhi Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -811,7 +813,7 @@ function viewHome() {
   <div class="row" style="margin-bottom:8px"><button class="btn ghost small" data-a="stat-nav" data-n="-1" aria-label="Kỳ trước">‹</button><b class="grow" style="text-align:center">${periodLabel(ui.statMode, ui.statRef)}</b><button class="btn ghost small" data-a="stat-nav" data-n="1" aria-label="Kỳ sau">›</button></div>
   ${statTiles(st)}
   <button class="btn outline" style="width:100%;margin:10px 0 4px" data-a="rp-open">Xem báo cáo chi tiết ›</button></section>
-  ${bAge === null || bAge >= 7 ? `<button class="bk-line" data-a="bk-save">💾 ${bAge === null ? 'Chưa sao lưu dữ liệu lần nào' : `Đã ${bAge} ngày chưa sao lưu`} · <b>Sao lưu ngay</b></button>` : ''}`;
+  ${bAge === null || bAge >= (CLOUD ? 30 : 7) ? `<button class="bk-line" data-a="bk-save">💾 ${bAge === null ? 'Chưa sao lưu dữ liệu lần nào' : `Đã ${bAge} ngày chưa sao lưu`} · <b>Sao lưu ngay</b></button>` : ''}`;
 }
 function dayRow(x, wm) {
   const o = x.o, a = x.a, w = wm['a:' + a.id] || { red: 0, yellow: 0 }, k = 'dr-' + a.id, per = {};
@@ -998,7 +1000,7 @@ function viewGia() {
   ${(() => { const off = S.services.filter(s => s.off); return off.length ? `<details class="grp" data-k="bg-off" ${ui.open['bg-off'] ? 'open' : ''}><summary><span class="grow"><b>Đã ngưng bán</b> <span class="pill gray">${off.length}</span><br><span class="hint">Không còn hiện khi thêm vào đơn. Đơn cũ giữ nguyên.</span></span></summary><div>${off.map(svcRow).join('')}</div></details>` : ''; })()}</div>
   <div class="cat-h">Tài khoản & phân quyền</div>${accountsHTML()}
   <div class="cat-h">Sao lưu dữ liệu</div>
-  <div class="fs" style="margin-top:0"><p class="hint" style="margin:0">${CLOUD ? 'Dữ liệu được lưu online, mọi máy đăng nhập đều thấy. Vẫn nên tải file sao lưu mỗi tháng, cất vào Google Drive.' : 'Dữ liệu đang nằm trên máy này. '}${CLOUD ? '' : ''}${S.settings.lastBackup ? `Lần sao lưu gần nhất: <b>${fmtDateY(S.settings.lastBackup)}</b>.` : '<b style="color:var(--amber)">Chưa sao lưu lần nào.</b>'} Nên sao lưu mỗi tuần, gửi file lên Zalo "Cloud của tôi" hoặc Google Drive.</p>
+  <div class="fs" style="margin-top:0"><p class="hint" style="margin:0">${CLOUD ? 'Dữ liệu được lưu online, mọi máy đăng nhập đều thấy. ' : 'Dữ liệu đang nằm trên máy này. '}${S.settings.lastBackup ? `Lần tải file sao lưu gần nhất: <b>${fmtDateY(S.settings.lastBackup)}</b>.` : `<b style="color:var(--amber)">Chưa ${CLOUD ? 'tải file sao lưu' : 'sao lưu'} lần nào.</b>`} ${CLOUD ? 'Nên tải file sao lưu mỗi tháng, cất vào Google Drive.' : 'Nên sao lưu mỗi tuần, gửi file lên Zalo "Cloud của tôi" hoặc Google Drive.'}</p>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="bk-save">⬇ Tải file sao lưu</button>${isAdmin() ? '<label class="btn outline" style="flex-direction:row;font-size:14px">Khôi phục từ file<input type="file" accept=".json,application/json" hidden data-ch="bk-file"></label>' : ''}</div></div>
   <div class="cat-h">Tin nhắn</div>
   <div class="fs" style="margin-top:0"><p class="hint" style="margin:0">Tin nhắc hiện ở Home khi còn 24 giờ tới lịch.</p><button class="btn outline" style="align-self:flex-start" data-a="tpl-open">Sửa mẫu tin nhắn</button></div>
@@ -1632,7 +1634,7 @@ function renderSheets() {
 function openSheet(type, data = {}) { ui.sheets.push({ type, ...data }); renderSheets(); }
 function closeSheet() { const sh = ui.sheets.pop(); if (sh && (sh.type === 'order' || (sh.type === 'appt' && sh.standalone))) ui.draft = null; render(); }
 /* ============ Lưu online (Firebase) ============ */
-const CLOUD_CFG = { apiKey: "AIzaSyDcP6OLUj6vQXQxPfOLZv_5vkQbRPAeahY", authDomain: "trucnhi-studio.firebaseapp.com", projectId: "trucnhi-studio", storageBucket: "trucnhi-studio.firebasestorage.app", messagingSenderId: "354822970413", appId: "1:354822970413:web:42029c03948b53410feca4" };
+const CLOUD_CFG = { apiKey: "AIzaSyDcP6OLUj6vQXQxPfOLZv_5vkQbRPAeahY", authDomain: "trucnhi-studio.web.app", projectId: "trucnhi-studio", storageBucket: "trucnhi-studio.firebasestorage.app", messagingSenderId: "354822970413", appId: "1:354822970413:web:42029c03948b53410feca4" };
 const ADMIN_EMAIL = 'trucnhistudio@gmail.com', OWNER_EMAIL = 'vothitrucnhi211201@gmail.com';
 const CLOUD = !!CLOUD_CFG;
 let FB = null;
@@ -1649,8 +1651,12 @@ async function makeFirebase(cfg) {
   const ref = p => F.doc(db, ...p.split('/'));
   return {
     onAuth: cb => AU.onAuthStateChanged(auth, cb),
-    signIn: async () => { const pv = new AU.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' }); try { await AU.signInWithPopup(auth, pv); } catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) return AU.signInWithRedirect(auth, pv); throw e; } },
+    signIn: async () => { const pv = new AU.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' });
+      const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+      if (standalone && location.hostname === cfg.authDomain) return AU.signInWithRedirect(auth, pv);
+      try { await AU.signInWithPopup(auth, pv); } catch (e) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) return AU.signInWithRedirect(auth, pv); throw e; } },
     signOut: () => AU.signOut(auth),
+    redirectResult: () => AU.getRedirectResult(auth),
     listen: (p, cb, err) => F.onSnapshot(ref(p), x => cb(x.exists() ? x.data() : null, x.metadata.fromCache), err),
     listenCol: (c, cb, err, w) => F.onSnapshot(w ? F.query(F.collection(db, c), F.where(w[0], '==', w[1])) : F.collection(db, c), x => cb(x.docChanges().map(y => ({ id: y.doc.id, type: y.type, data: y.doc.data() })), x.metadata.fromCache), err),
     commit: ops => { const L = []; for (let i = 0; i < ops.length; i += 400) { const b = F.writeBatch(db); ops.slice(i, i + 400).forEach(o => o.t === 'del' ? b.delete(ref(o.p)) : b.set(ref(o.p), o.d)); L.push(b.commit()); } return Promise.all(L); },
@@ -1756,6 +1762,7 @@ async function boot() {
   if (!CLOUD) { load(); render(); return; }
   gate('<p class="hint">Đang mở app…</p>');
   try { FB = window.__FAKE_CLOUD ? window.__FAKE_CLOUD(CLOUD_CFG) : await makeFirebase(CLOUD_CFG); } catch (e) { gate('<p>Không tải được app.</p><p class="hint">Kiểm tra mạng rồi tải lại trang.</p>'); return; }
+  if (FB.redirectResult) FB.redirectResult().catch(e => { const c = (e && e.code) || ''; if (c && c !== 'auth/no-auth-event' && c !== 'auth/popup-closed-by-user') showLogin('Không đăng nhập được: ' + c); });
   FB.onAuth(u => { if (!u) { stopAll(); cloud.key = ''; cloud.ready = false; return showLogin(); } startUser(String(u.email || '').toLowerCase()); });
 }
 function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2400); }
@@ -2017,5 +2024,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.sheets.
 
 boot();
 </script>
+<script>if("serviceWorker" in navigator&&isSecureContext&&/^http/.test(location.protocol)&&!/github\.io$/.test(location.hostname))addEventListener("load",()=>navigator.serviceWorker.register("sw.js"))</script>
 </body>
 </html>
